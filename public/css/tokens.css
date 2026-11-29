@@ -1,0 +1,59 @@
+/* ВетПанель · токены. Сетка 8px, Inter, светлая тема.
+   Контраст текстовых пар проверен на WCAG AA (см. contrast.txt). */
+:root {
+  /* Основной: спокойный бирюзовый */
+  --c-primary-50:  #F0FAF8;
+  --c-primary-100: #D5F0EB;
+  --c-primary-200: #A8DED5;
+  --c-primary-600: #0F766E;   /* 5.5:1 на белом */
+  --c-primary-700: #0B5E57;   /* hover */
+  --c-primary-800: #094B46;   /* pressed */
+
+  /* Нейтральные */
+  --c-bg:            #F5F7F7;
+  --c-surface:       #FFFFFF;
+  --c-surface-sunken:#F0F3F3;
+  --c-border:        #E1E6E6;
+  --c-border-strong: #C5CDCD;
+  --c-text:          #14201F;   /* 16.5:1 */
+  --c-text-secondary:#4F5D5B;   /* 6.9:1 */
+  --c-text-muted:    #66726F;   /* 4.9:1 */
+  --c-text-on-primary:#FFFFFF;
+
+  /* Семантика: фон / граница / текст / иконка */
+  --c-critical-bg: #FDEEEE; --c-critical-border: #F3B8B8; --c-critical-text: #9B1C1C; --c-critical-icon: #C42B2B; --c-critical-solid: #C42B2B;
+  --c-warning-bg:  #FFF5DD; --c-warning-border:  #EFD08A; --c-warning-text:  #6E4500; --c-warning-icon:  #B26B00;
+  --c-info-bg:     #EBF3FC; --c-info-border:     #BCD4F2; --c-info-text:     #1A4A85; --c-info-icon:     #2E6BC0;
+  --c-success-bg:  #E8F5EE; --c-success-border:  #B5DEC6; --c-success-text:  #17643A; --c-success-icon:  #22894F;
+  --c-neutral-bg:  #EEF1F1; --c-neutral-border:  #D5DBDB; --c-neutral-text:  #3F4B49;
+
+  --c-focus: #0F766E;
+  --c-overlay: rgba(20, 32, 31, 0.32);
+
+  /* Отступы: шаг 8, полушаг 4 для плотных мест */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+
+  /* Радиусы */
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-full: 999px;
+
+  /* Типографика */
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 12px;  --lh-xs: 16px;
+  --fs-sm: 13px;  --lh-sm: 18px;
+  --fs-md: 14px;  --lh-md: 20px;
+  --fs-lg: 16px;  --lh-lg: 24px;
+  --fs-xl: 20px;  --lh-xl: 28px;
+  --fs-2xl: 24px; --lh-2xl: 32px;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+
+  /* Тени */
+  --shadow-sm: 0 1px 2px rgba(20,32,31,.06);
+  --shadow-md: 0 2px 8px rgba(20,32,31,.08);
+  --shadow-lg: 0 12px 32px rgba(20,32,31,.16);
+
+  /* Размеры */
+  --sidebar-w: 232px; --sidebar-w-collapsed: 64px; --topbar-h: 56px;
+  --ctl-h: 36px; --ctl-h-sm: 28px;
+  --row-h: 44px; --row-h-compact: 32px;
+}

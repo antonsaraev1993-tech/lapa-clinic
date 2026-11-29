@@ -1,0 +1,13 @@
+{
+  "name": "lapa-clinic",
+  "version": "0.1.0",
+  "description": "Лапа: открытая программа для небольшой ветклиники. Карточка пациента, приёмы, расписание, прививки и оплата",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "demo": "node --disable-warning=ExperimentalWarning server/demo.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

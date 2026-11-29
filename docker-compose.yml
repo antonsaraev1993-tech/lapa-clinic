@@ -1,0 +1,17 @@
+# Запуск: docker compose up -d
+# Программа откроется на http://<адрес компьютера>:3000
+# База хранится в томе lapa-data и переживает обновления. Резервную копию скачивайте в «Настройках».
+services:
+  lapa:
+    build: .
+    container_name: lapa
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      TZ: Europe/Moscow   # часовой пояс клиники: расписание и сроки прививок считаются по нему
+    volumes:
+      - lapa-data:/data
+
+volumes:
+  lapa-data:
