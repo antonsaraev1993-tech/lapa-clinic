@@ -182,6 +182,11 @@ const MIGRATIONS = [
     at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  // 2. Фото пациента: путь к снимку, пусто — показываем иконку вида
+  `ALTER TABLE patients ADD COLUMN photo TEXT NOT NULL DEFAULT '';`,
+  // 3. Фото владельцев и сотрудников
+  `ALTER TABLE clients ADD COLUMN photo TEXT NOT NULL DEFAULT '';
+   ALTER TABLE users ADD COLUMN photo TEXT NOT NULL DEFAULT '';`,
 ];
 
 export function openDb(dataDir = process.env.LAPA_DATA_DIR || './data', file = 'lapa.sqlite') {

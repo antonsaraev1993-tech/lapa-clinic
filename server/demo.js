@@ -45,7 +45,11 @@ tx(db, () => {
   // Анна Смирнова: кот Бублик и собака Лайма
   const anna = client('Анна Смирнова', '+7 912 345-67-89', 'telegram');
   const bublik = pet(anna, 'Бублик', 'cat', 'Кот', 'британская короткошёрстная', 'male', 1, '2019-03-12', '643094100123456');
-  pet(anna, 'Лайма', 'dog', 'Собака', 'бигль', 'female', 1, '2022-06-01');
+  const laima = pet(anna, 'Лайма', 'dog', 'Собака', 'бигль', 'female', 1, '2022-06-01');
+  // Фото из Wikimedia Commons, CC0 и общественное достояние (источники в public/demo/README.md)
+  run('UPDATE patients SET photo = ? WHERE id = ?', '/demo/bublik.jpg', bublik);
+  run('UPDATE patients SET photo = ? WHERE id = ?', '/demo/laima.jpg', laima);
+  run('UPDATE clients SET photo = ? WHERE id = ?', '/demo/anna.jpg', anna);
   alert(bublik, 'critical', 'Аллергия на пенициллин', 'penicillins');
   alert(bublik, 'warning', 'ХБП 2 стадии');
   alert(bublik, 'info', 'Стрессует, нужен второй ассистент');
@@ -63,6 +67,14 @@ tx(db, () => {
   // Расписание на сегодня
   const others = [['Мурка', 'cat', 'Кошка', 'метис', 'Ирина Белова', '+7 908 112-40-71'], ['Рекс', 'dog', 'Собака', 'овчарка', 'Павел Гусев', '+7 919 300-15-62'], ['Тоша', 'dog', 'Собака', 'шпиц', 'Наталья Ким', '+7 932 774-08-19'], ['Граф', 'dog', 'Собака', 'доберман', 'Олег Седых', '+7 951 640-27-33'], ['Ника', 'cat', 'Кошка', 'сиамская', 'Мария Лебедева', '+7 922 610-44-17']];
   const ids = others.map(([n, sp, lab, br, cn, ph]) => pet(client(cn, ph, 'call'), n, sp, lab, br, sp === 'cat' ? 'female' : 'male', 0, '2021-05-01'));
+  // Фото остальных пациентов и их владельцев (по порядку others)
+  const petPhotos = ['murka', 'rex', 'tosha', 'graf', 'nika'], ownerPhotos = ['irina', 'pavel', 'natalia', 'oleg', 'maria'];
+  ids.forEach((id, i) => {
+    run('UPDATE patients SET photo = ? WHERE id = ?', `/demo/${petPhotos[i]}.jpg`, id);
+    run('UPDATE clients SET photo = ? WHERE id = (SELECT client_id FROM patients WHERE id = ?)', `/demo/${ownerPhotos[i]}.jpg`, id);
+  });
+  // Фото сотрудников
+  for (const [login, f] of [['owner', 'volkov'], ['doctor', 'kuznetsova'], ['surgeon', 'orlov'], ['reception', 'olga'], ['intern', 'ilya']]) run('UPDATE users SET photo = ? WHERE login = ?', `/demo/${f}.jpg`, login);
   const appt = (p, doc, time, service) => run('INSERT INTO appointments (patient_id, doctor_id, starts_at, duration_min, service, confirmed, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)', p, doc, d(0, time), 30, service, 1, owner, d(-3));
   appt(ids[0], kuz, '09:00', 'Вакцинация');
   appt(ids[1], kuz, '09:30', 'Осмотр');

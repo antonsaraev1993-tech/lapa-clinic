@@ -1,5 +1,5 @@
 // Напоминания: прививки и обработки, у которых срок прошёл или наступит в ближайшие 2 недели.
-import { api, esc, icon, btn, badge, toast, showError, openModal, textarea, fmtDate, fmtShort, speciesIcon, emptyState } from './ui.js';
+import { api, esc, icon, btn, badge, toast, showError, openModal, textarea, fmtDate, fmtShort, speciesIcon, petAvatar, emptyState } from './ui.js';
 import { can } from './app.js';
 
 const CH = { telegram: 'Telegram', whatsapp: 'WhatsApp', call: 'Звонок', sms: 'СМС' };
@@ -9,7 +9,7 @@ export async function remindersView(page) {
     const { items } = await api('GET', '/api/reminders/due');
     const overdue = items.filter(i => i.vaccination.status === 'overdue');
     const row = i => `<tr class="${i.vaccination.status === 'overdue' ? 'row--critical' : 'row--warning'}">
-      <td><a class="pet" href="#/patients/${i.patient_id}" style="border:0;padding:0"><span class="pet__ava">${speciesIcon(i.species)}</span><span class="pet__name">${esc(i.patient_name)}<small>${esc(i.client_name)}</small></span></a></td>
+      <td><a class="pet" href="#/patients/${i.patient_id}" style="border:0;padding:0"><span class="pet__ava">${petAvatar(i)}</span><span class="pet__name">${esc(i.patient_name)}<small>${esc(i.client_name)}</small></span></a></td>
       <td><div class="cell-main">${esc(i.vaccination.name)}</div><div class="cell-sub">${i.vaccination.kind === 'parasite' ? 'Обработка' : 'Прививка'}${i.vaccination.protects ? ' · ' + esc(i.vaccination.protects) : ''}</div></td>
       <td>${badge(i.vaccination.status === 'overdue' ? `Просрочена с ${fmtShort(i.vaccination.next_due)}` : `До ${fmtShort(i.vaccination.next_due)}`, i.vaccination.status === 'overdue' ? 'critical' : 'warning')}</td>
       <td><div class="num">${esc(i.phone)}</div><div class="cell-sub">${esc(CH[i.contact_pref])}</div></td>

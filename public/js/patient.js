@@ -1,13 +1,12 @@
 // Пациенты: список, карточка, приём с проверкой аллергий, запись, оплата и диалоги карточки.
 import { api, esc, icon, btn, badge, alertChip, toast, showError, openModal, closeModal, formData, field, input, textarea, select, choice,
-  isoDate, nowLocal, addDays, fmtDate, fmtShort, fmtDay, fmtDayTime, weekday, rub, kg, age, plural, speciesIcon, emptyState } from './ui.js';
+  isoDate, nowLocal, addDays, fmtDate, fmtShort, fmtDay, fmtDayTime, weekday, rub, kg, age, plural, speciesIcon, petAvatar, personAvatar, emptyState } from './ui.js';
 import { store, can, refs, rerender } from './app.js';
 
 const SPECIES = [['cat', 'Кошка / кот'], ['dog', 'Собака'], ['other', 'Другое']];
 const CONTACT = [['telegram', 'Telegram'], ['whatsapp', 'WhatsApp'], ['call', 'Звонок'], ['sms', 'СМС']];
 const CONTACT_LABEL = Object.fromEntries(CONTACT);
 const VSTATUS = { overdue: ['Просрочена', 'critical'], soon: ['Скоро', 'warning'], ok: ['Действует', 'success'], none: ['Без срока', 'neutral'] };
-const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
 /* ============ Список пациентов ============ */
 export async function patientView(page, id) {
@@ -18,7 +17,7 @@ export async function patientView(page, id) {
   let timer;
   const load = async () => {
     const { results } = await api('GET', `/api/search?q=${encodeURIComponent(q.value)}`);
-    list.innerHTML = results.length ? `<table class="table"><thead><tr><th>Пациент</th><th>Владелец</th><th>Телефон</th><th></th></tr></thead><tbody>${results.map(r => `<tr class="row-link" data-act="open" data-id="${r.id}"><td><div style="display:flex;gap:10px;align-items:center"><span class="pet__ava">${speciesIcon(r.species)}</span><div><div class="cell-main">${esc(r.name)}</div><div class="cell-sub">${esc([r.species_label, r.breed].filter(Boolean).join(', '))}</div></div></div></td><td>${esc(r.client_name)}</td><td class="num">${esc(r.phone)}</td><td class="t-right">${r.archived_at ? badge('Архив', 'neutral', true) : r.critical ? badge('Аллергия или риск', 'critical') : ''}</td></tr>`).join('')}</tbody></table>`
+    list.innerHTML = results.length ? `<table class="table"><thead><tr><th>Пациент</th><th>Владелец</th><th>Телефон</th><th></th></tr></thead><tbody>${results.map(r => `<tr class="row-link" data-act="open" data-id="${r.id}"><td><div style="display:flex;gap:10px;align-items:center"><span class="pet__ava">${petAvatar(r)}</span><div><div class="cell-main">${esc(r.name)}</div><div class="cell-sub">${esc([r.species_label, r.breed].filter(Boolean).join(', '))}</div></div></div></td><td>${esc(r.client_name)}</td><td class="num">${esc(r.phone)}</td><td class="t-right">${r.archived_at ? badge('Архив', 'neutral', true) : r.critical ? badge('Аллергия или риск', 'critical') : ''}</td></tr>`).join('')}</tbody></table>`
       : emptyState({ title: q.value ? 'Никого не нашли' : 'Пациентов пока нет', text: q.value ? 'Проверьте написание или поищите по телефону владельца.' : 'Заведите первого пациента: владелец, кличка и предупреждения.', actions: can('patients.write') ? btn('Новый пациент', { variant: 'primary', ic: 'plus', act: 'new' }) : '' });
   };
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load().catch(showError), 150); });
@@ -83,7 +82,7 @@ async function cardView(page, id) {
     const status = card.openVisit ? `<div class="entity__status"><span class="pulse"></span>На приёме с ${esc(card.openVisit.started_at.slice(11, 16))} · ${esc(card.visits.find(v => v.id === card.openVisit.id)?.doctor_name || '')}</div>`
       : archived ? `<div class="entity__status">${icon('archive')}Карточка в архиве с ${fmtDate(p.archived_at)}${p.archive_reason ? '. ' + esc(p.archive_reason) : ''}. Только просмотр</div>` : '';
     return `<section class="entity${card.openVisit ? ' entity--active' : ''}${archived ? ' entity--archived' : ''}" aria-label="Пациент ${esc(p.name)}">${status}
-      <div class="entity__row"><div class="entity__avatar">${speciesIcon(p.species)}</div>
+      <div class="entity__row"><div class="entity__avatar">${petAvatar(p)}</div>
         <div class="entity__main"><div class="entity__title"><h1 class="entity__name">${esc(p.name)}</h1>${archived ? badge('Архив', 'neutral', true) : ''}</div>
           <div class="entity__facts">${facts}</div>
           <div class="entity__ids"><span>Карта <b class="num">№ ${p.card_no}</b></span>${p.chip ? `<span>Чип <b class="num">${esc(p.chip)}</b></span>` : '<span>Чип не указан</span>'}</div></div>
@@ -98,12 +97,11 @@ async function cardView(page, id) {
     const c = card.client, f = card.finance;
     return `<section class="panel contact" aria-label="Владелец">
       <div class="panel__head"><span class="panel__title">Владелец</span>${can('patients.write') ? btn('Изменить владельца', { variant: 'icon', ic: 'edit', size: 'sm', act: 'edit-client' }).replace('btn--icon btn--bordered', 'btn--icon') : ''}</div>
-      <div class="contact__row"><div class="contact__person"><span class="avatar">${esc(initials(c.name))}</span><div><div class="contact__name">${esc(c.name)}</div><div class="summary__meta">Клиент с ${c.created_at.slice(0, 4)} года</div></div></div></div>
+      <div class="contact__row"><div class="contact__person">${personAvatar(c.name, c.photo)}<div><div class="contact__name">${esc(c.name)}</div><div class="summary__meta">Клиент с ${c.created_at.slice(0, 4)} года</div></div></div></div>
       <div class="contact__row"><span class="contact__phone num">${esc(c.phone)}</span>${c.phone ? `<a class="btn btn--icon btn--bordered btn--sm" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}" aria-label="Позвонить" title="Позвонить">${icon('phone')}</a>` : ''}</div>
-      <div class="contact__row"><span class="pref">${icon('send')} Предпочитает <b>&nbsp;${esc(CONTACT_LABEL[c.contact_pref])}</b></span></div>
       ${c.note ? `<div class="contact__row"><span class="summary__meta">${esc(c.note)}</span></div>` : ''}
       <div class="contact__row"><div class="pets"><div class="section-label" style="margin-bottom:4px">Животные владельца</div>
-        ${card.pets.map(p => `<a class="pet${p.id === card.patient.id ? ' is-current' : ''}" href="#/patients/${p.id}"${p.id === card.patient.id ? ' aria-current="page"' : ''}><span class="pet__ava">${speciesIcon(p.species)}</span><span class="pet__name">${esc(p.name)}<small>${esc([p.species_label, p.birth_date ? age(p.birth_date) : ''].filter(Boolean).join(', '))}${p.archived_at ? ', архив' : ''}</small></span>${p.id === card.patient.id ? badge('Открыт', 'primary', true) : icon('chevRight', 'muted')}</a>`).join('')}
+        ${card.pets.map(p => `<a class="pet${p.id === card.patient.id ? ' is-current' : ''}" href="#/patients/${p.id}"${p.id === card.patient.id ? ' aria-current="page"' : ''}><span class="pet__ava">${petAvatar(p)}</span><span class="pet__name">${esc(p.name)}<small>${esc([p.species_label, p.birth_date ? age(p.birth_date) : ''].filter(Boolean).join(', '))}${p.archived_at ? ', архив' : ''}</small></span>${p.id === card.patient.id ? badge('Открыт', 'primary', true) : icon('chevRight', 'muted')}</a>`).join('')}
         ${can('patients.write') ? btn('Добавить животное', { variant: 'text', size: 'sm', ic: 'plus', act: 'add-pet' }) : ''}</div></div>
       ${f ? `<div class="contact__row">${f.balance > 0 ? `<div class="balance balance--debt"><div><div class="section-label">Долг</div><div class="balance__sum num">${rub(f.balance)}</div><div class="summary__meta">${esc(plural(f.unpaid.length, 'неоплаченный счёт', 'неоплаченных счёта', 'неоплаченных счетов'))}</div></div>${can('finance.write') ? btn('Принять оплату', { variant: 'primary', size: 'sm', ic: 'wallet', act: 'pay' }) : ''}</div>` : `<div class="balance"><div><div class="section-label">Баланс</div><div class="summary__value" style="color:var(--c-success-text)">Долга нет</div></div></div>`}</div>`
         : `<div class="contact__row"><div class="locked"><span class="locked__icon">${icon('lock')}</span><div><b>Баланс скрыт</b>У вашей роли нет доступа к финансам</div></div></div>`}
@@ -455,7 +453,7 @@ export async function bookingModal({ patientId, appointment = null, preset = {},
 
 function payModal(card, onDone) {
   const f = card.finance;
-  const body = `<div class="contact__person"><span class="avatar">${esc(initials(card.client.name))}</span><div><div class="contact__name">${esc(card.client.name)}</div><div class="summary__meta">${esc(card.client.phone)}</div></div></div>
+  const body = `<div class="contact__person">${personAvatar(card.client.name, card.client.photo)}<div><div class="contact__name">${esc(card.client.name)}</div><div class="summary__meta">${esc(card.client.phone)}</div></div></div>
     <table class="table table--boxed"><thead><tr><th>Счёт</th><th class="t-right">Осталось оплатить</th></tr></thead><tbody>${f.unpaid.map(i => `<tr><td><div class="cell-main">${esc(i.title)}${i.patient_name ? ' · ' + esc(i.patient_name) : ''}</div><div class="cell-sub">${fmtDate(i.created_at)} · всего ${rub(i.total)}${i.paid ? `, оплачено ${rub(i.paid)}` : ''}</div></td><td class="t-right num" style="font-weight:600">${rub(i.due)}</td></tr>`).join('')}</tbody></table>
     <div class="form-grid">${field('Сумма, ₽', input('amount', f.balance, { type: 'number', attrs: `min="1" max="${f.balance}" step="1"` }), { id: 'f-amount', hint: 'можно частично' })}
       ${field('Способ оплаты', choice('method', [['card', 'Карта'], ['cash', 'Наличные'], ['sbp', 'СБП']], 'card'))}</div>`;

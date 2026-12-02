@@ -107,6 +107,7 @@ button.appt:hover { background: var(--c-primary-100); }
 .link-danger:hover { color: var(--c-critical-text); }
 .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .summary--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.summary.summary--stack { grid-template-columns: 1fr; }
 .summary__cell > div:last-child:has(.btn) { margin-top: var(--sp-1); }
 .tl__body { cursor: pointer; }
 .row-link { cursor: pointer; }
@@ -185,3 +186,13 @@ button.appt:hover { background: var(--c-primary-100); }
 .summary__line .badge { flex: none; }
 .table .t-right { white-space: nowrap; }
 .row-actions { display: inline-flex; gap: var(--sp-2); justify-content: flex-end; }
+
+/* Фото пациента в аватаре */
+.entity__avatar, .pet__ava, .avatar { overflow: hidden; }
+.pet-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Вкладки: без полос прокрутки. На узком экране ряд по-прежнему листается пальцем или тачпадом */
+.tabs { overflow-y: hidden; scrollbar-width: none; gap: 0; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; padding: 0 var(--sp-3); }
+.tab.is-active::after { bottom: 0; }

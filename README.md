@@ -84,7 +84,7 @@ docker compose up -d --build   # или: перезапустите npm start
 
 ## Как устроено
 
-Node.js и встроенный в него SQLite, без внешних npm-пакетов. Интерфейс на чистом JavaScript, дизайн-токены и компоненты из [концепта карточки пациента](https://github.com/antonsaraev1993-tech/vet-clinic-card).
+Node.js и встроенный в него SQLite, без внешних npm-пакетов. Интерфейс на чистом JavaScript, дизайн-токены и компоненты из [концепта карточки пациента](https://github.com/antonsaraev1993-tech/vet-clinic).
 
 ```
 server/      API, база, права ролей, справочник препаратов

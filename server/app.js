@@ -10,7 +10,7 @@ import { DRUGS, ALLERGY_GROUPS, checkAllergy, findDrug } from './drugs.js';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const SESSION_DAYS = 14;
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json' };
 
 /* ============ Права ролей ============ */
 const PERMS = {
@@ -62,7 +62,7 @@ export function createApp(db) {
   function userFromReq(req) {
     const m = /(?:^|;\s*)lapa_session=([a-f0-9]{64})/.exec(req.headers.cookie || '');
     if (!m) return null;
-    const row = one(`SELECT u.id, u.name, u.login, u.role, u.specialty, u.room FROM sessions s JOIN users u ON u.id = s.user_id
+    const row = one(`SELECT u.id, u.name, u.login, u.role, u.specialty, u.room, u.photo FROM sessions s JOIN users u ON u.id = s.user_id
                      WHERE s.token = ? AND s.expires_at > ? AND u.active = 1`, m[1], nowLocal());
     if (row) row.token = m[1];
     return row || null;
@@ -111,7 +111,7 @@ export function createApp(db) {
   function patientCard(id, user) {
     const p = one('SELECT * FROM patients WHERE id = ?', id) || fail(404, 'Пациент не найден');
     const client = one('SELECT * FROM clients WHERE id = ?', p.client_id);
-    const pets = q('SELECT id, name, species, species_label, breed, birth_date, archived_at FROM patients WHERE client_id = ? ORDER BY name', p.client_id);
+    const pets = q('SELECT id, name, species, species_label, breed, birth_date, archived_at, photo FROM patients WHERE client_id = ? ORDER BY name', p.client_id);
     const alerts = q(`SELECT * FROM alerts WHERE patient_id = ? ORDER BY CASE level WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END, id`, id);
     const visits = q(`SELECT v.*, u.name AS doctor_name FROM visits v JOIN users u ON u.id = v.doctor_id WHERE v.patient_id = ? ORDER BY v.started_at DESC, v.id DESC`, id);
     const rx = q(`SELECT pr.* FROM prescriptions pr JOIN visits v ON v.id = pr.visit_id WHERE v.patient_id = ? ORDER BY pr.id`, id);
@@ -209,11 +209,11 @@ export function createApp(db) {
   /* Поиск */
   route('GET', '/api/search', ANY, ({ query }) => {
     const raw = str(query.q, 80);
-    if (!raw) return { results: q(`SELECT p.id, p.name, p.species, p.species_label, p.breed, p.archived_at, c.name AS client_name, c.phone,
+    if (!raw) return { results: q(`SELECT p.id, p.name, p.species, p.species_label, p.breed, p.photo, p.archived_at, c.name AS client_name, c.phone,
         (SELECT COUNT(*) FROM alerts a WHERE a.patient_id = p.id AND a.level = 'critical') AS critical
         FROM patients p JOIN clients c ON c.id = p.client_id ORDER BY p.id DESC LIMIT 8`) };
     const digits = raw.replace(/\D/g, '');
-    const rows = q(`SELECT p.id, p.name, p.species, p.species_label, p.breed, p.chip, p.archived_at, c.name AS client_name, c.phone,
+    const rows = q(`SELECT p.id, p.name, p.species, p.species_label, p.breed, p.photo, p.chip, p.archived_at, c.name AS client_name, c.phone,
         (SELECT COUNT(*) FROM alerts a WHERE a.patient_id = p.id AND a.level = 'critical') AS critical
         FROM patients p JOIN clients c ON c.id = p.client_id`);
     const lc = s => String(s || '').toLowerCase().replace(/ё/g, 'е');
@@ -480,7 +480,7 @@ export function createApp(db) {
       for (const v of currentVaccinations(p.id).current) {
         if (!v.next_due || v.next_due > limit || v.booked) continue;
         const last = one('SELECT sent_at FROM reminders WHERE vaccination_id = ? ORDER BY sent_at DESC LIMIT 1', v.id);
-        items.push({ patient_id: p.id, patient_name: p.name, species: p.species, client_name: p.client_name, phone: p.phone, contact_pref: p.contact_pref, vaccination: v, last_reminded: last?.sent_at || null });
+        items.push({ patient_id: p.id, patient_name: p.name, species: p.species, photo: p.photo, client_name: p.client_name, phone: p.phone, contact_pref: p.contact_pref, vaccination: v, last_reminded: last?.sent_at || null });
       }
     }
     items.sort((a, b) => a.vaccination.next_due.localeCompare(b.vaccination.next_due));

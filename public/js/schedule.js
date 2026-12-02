@@ -1,5 +1,5 @@
 // Расписание на день: колонки по врачам, записи, боковая панель с карточкой.
-import { api, esc, icon, btn, badge, alertChip, toast, showError, isoDate, addDays, fmtDay, weekday, speciesIcon, age, kg } from './ui.js';
+import { api, esc, icon, btn, badge, alertChip, toast, showError, isoDate, addDays, fmtDay, weekday, speciesIcon, petAvatar, personAvatar, age, kg } from './ui.js';
 import { store, can, searchModal } from './app.js';
 import { bookingModal, startVisit, summaryCells } from './patient.js';
 
@@ -69,13 +69,13 @@ export async function scheduleView(page) {
     host.innerHTML = `<div class="overlay" data-act="close"></div><aside class="drawer" role="dialog" aria-label="Пациент ${esc(p.name)}">
       <div class="drawer__head"><span class="panel__title">${esc(a.starts_at.slice(11, 16))} · ${esc(a.service || 'Приём')}</span>${btn('Закрыть', { variant: 'icon', ic: 'x', act: 'close' }).replace('btn--icon btn--bordered', 'btn--icon')}</div>
       <div class="drawer__body">
-        <section class="entity entity--compact"><div class="entity__row"><div class="entity__avatar">${speciesIcon(p.species)}</div><div class="entity__main">
+        <section class="entity entity--compact"><div class="entity__row"><div class="entity__avatar">${petAvatar(p)}</div><div class="entity__main">
           <div class="entity__title"><h2 class="entity__name">${esc(p.name)}</h2></div>
           <div class="entity__facts">${esc([p.species_label, p.breed].filter(Boolean).join(', '))}${p.birth_date ? `<span class="sep">·</span>${esc(age(p.birth_date))}` : ''}${card.weights.length ? `<span class="sep">·</span>${esc(kg(card.weights.at(-1).kg))}` : ''}</div>
           <div class="entity__ids"><span>Карта <b class="num">№ ${p.card_no}</b></span></div></div></div>
           ${card.alerts.length ? `<div class="alerts">${card.alerts.map(x => alertChip(x)).join('')}</div>` : ''}</section>
         <div class="summary summary--stack">${summaryCells(card, ['vacc', 'rx', 'dx'])}</div>
-        <div class="drawer__section" style="display:flex;align-items:center;gap:12px"><span class="avatar">${esc(c.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><div style="flex:1"><div style="font-weight:600">${esc(c.name)}</div><div class="summary__meta num">${esc(c.phone)}</div></div>${c.phone ? `<a class="btn btn--icon btn--bordered btn--sm" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}" aria-label="Позвонить" title="Позвонить">${icon('phone')}</a>` : ''}</div>
+        <div class="drawer__section" style="display:flex;align-items:center;gap:12px">${personAvatar(c.name, c.photo)}<div style="flex:1"><div style="font-weight:600">${esc(c.name)}</div><div class="summary__meta num">${esc(c.phone)}</div></div>${c.phone ? `<a class="btn btn--icon btn--bordered btn--sm" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}" aria-label="Позвонить" title="Позвонить">${icon('phone')}</a>` : ''}</div>
         ${last ? `<div class="drawer__section"><div class="section-label" style="margin-bottom:6px">Последний визит, ${esc(last.started_at.slice(8, 10) + '.' + last.started_at.slice(5, 7))}</div><div style="font-weight:600">${esc(last.reason || last.visit_type)}</div><div class="summary__meta">${esc(last.doctor_name)} · ${esc(last.diagnosis)}</div></div>` : ''}
         ${actions.length ? `<div class="drawer__section" style="display:flex;gap:8px;flex-wrap:wrap;border-bottom:0">${actions.join('')}</div>` : ''}
       </div>

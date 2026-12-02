@@ -51,6 +51,10 @@ export function btn(label, { variant = 'secondary', ic, size, act, attrs = '', i
 export const badge = (text, tone = 'neutral', plain = false) => `<span class="badge badge--${tone}${plain ? ' badge--plain' : ''}">${esc(text)}</span>`;
 export const alertChip = (a, muted = false) => `<span class="alert alert--${muted ? 'muted' : a.level}" title="${{ critical: 'Критично', warning: 'Внимание', info: 'Информация' }[a.level]}"><span class="alert__icon">${icon(a.level)}</span>${esc(a.text)}</span>`;
 export const speciesIcon = s => icon(s === 'dog' ? 'dog' : s === 'cat' ? 'cat' : 'paw');
+// Аватар человека: фото, если есть, иначе инициалы
+export const personAvatar = (name, photo) => `<span class="avatar">${photo ? `<img class="pet-photo" src="${esc(photo)}" alt="" loading="lazy">` : esc(String(name || '').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase())}</span>`;
+// Аватар пациента: фото, если есть, иначе иконка вида
+export const petAvatar = p => p.photo ? `<img class="pet-photo" src="${esc(p.photo)}" alt="" loading="lazy">` : speciesIcon(p.species);
 export const emptyState = ({ ic = 'paw', title, text = '', actions = '', sm = false }) => `<div class="empty${sm ? ' empty--sm' : ''}"><span class="empty__icon">${icon(ic, 'icon--xl')}</span><div class="empty__title">${esc(title)}</div>${text ? `<p class="empty__text">${esc(text)}</p>` : ''}${actions ? `<div class="empty__actions">${actions}</div>` : ''}</div>`;
 export const field = (label, control, { hint = '', error = '', id = '' } = {}) => `<div class="field${error ? ' has-error' : ''}"><div class="field__label"><label${id ? ` for="${id}"` : ''}>${esc(label)}</label>${hint ? `<span class="summary__meta">${esc(hint)}</span>` : ''}</div>${control}${error ? `<div class="field__error">${icon('critical')}${esc(error)}</div>` : ''}</div>`;
 export const input = (name, value = '', { type = 'text', placeholder = '', attrs = '' } = {}) => `<input class="input" id="f-${name}" name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${attrs}>`;

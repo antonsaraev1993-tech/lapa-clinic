@@ -1,5 +1,5 @@
 // Точка входа: вход, первая настройка, каркас, поиск и маршрутизация по #адресам.
-import { api, esc, icon, btn, toast, showError, openModal, closeModal, formData, field, input, speciesIcon, badge } from './ui.js';
+import { api, esc, icon, btn, toast, showError, openModal, closeModal, formData, field, input, speciesIcon, petAvatar, personAvatar, badge } from './ui.js';
 import { scheduleView } from './schedule.js';
 import { patientView, newPatientModal, bookingModal } from './patient.js';
 import { remindersView } from './reminders.js';
@@ -60,7 +60,6 @@ function loginView(clinic) {
 const NAV = [['schedule', 'calendar', 'Расписание'], ['patients', 'paw', 'Пациенты'], ['reminders', 'bell', 'Напоминания']];
 function shell(active, content) {
   const u = store.me;
-  const ini = u.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return `<div class="app">
     <aside class="sidebar">
       <div class="sidebar__brand"><span class="sidebar__logo">${icon('paw')}</span><span class="sidebar__brand-text">Лапа<div class="sidebar__clinic">${esc(store.clinic.name)}</div></span></div>
@@ -75,7 +74,7 @@ function shell(active, content) {
         ${can('patients.write') ? btn('Новый пациент', { ic: 'plus', act: 'new-patient' }) : ''}
         ${can('schedule.write') ? btn('Новая запись', { variant: 'primary', ic: 'calendar', act: 'new-appointment' }) : ''}
         <div class="user-menu">
-          <button class="user" type="button" data-act="user-menu" aria-haspopup="true"><span class="avatar">${esc(ini)}</span><div><div class="user__name">${esc(u.name)}</div><div class="user__role">${esc(u.roleLabel)}</div></div></button>
+          <button class="user" type="button" data-act="user-menu" aria-haspopup="true">${personAvatar(u.name, u.photo)}<div><div class="user__name">${esc(u.name)}</div><div class="user__role">${esc(u.roleLabel)}</div></div></button>
           <div class="menu" hidden>
             <button type="button" data-act="password">${icon('key')}Сменить пароль</button>
             <button type="button" data-act="logout">${icon('logout')}Выйти</button>
@@ -101,7 +100,7 @@ export function searchModal({ title = 'Поиск пациента', onPick } = 
         try {
           const { results } = await api('GET', `/api/search?q=${encodeURIComponent(q.value)}`);
           list.innerHTML = (q.value ? '' : '<div class="section-label" style="padding:8px 12px 4px">Недавние</div>') +
-            (results.length ? results.map(r => `<button type="button" class="palette__item" data-act="pick" data-id="${r.id}"><span class="pet__ava">${speciesIcon(r.species)}</span><span class="pet__name">${esc(r.name)}<small>${esc([r.species_label, r.breed].filter(Boolean).join(', '))} · ${esc(r.client_name)} · ${esc(r.phone)}</small></span>${r.archived_at ? badge('Архив', 'neutral', true) : r.critical ? badge('Аллергия или риск', 'critical') : ''}</button>`).join('')
+            (results.length ? results.map(r => `<button type="button" class="palette__item" data-act="pick" data-id="${r.id}"><span class="pet__ava">${petAvatar(r)}</span><span class="pet__name">${esc(r.name)}<small>${esc([r.species_label, r.breed].filter(Boolean).join(', '))} · ${esc(r.client_name)} · ${esc(r.phone)}</small></span>${r.archived_at ? badge('Архив', 'neutral', true) : r.critical ? badge('Аллергия или риск', 'critical') : ''}</button>`).join('')
               : `<div class="palette__empty">Никого не нашли.${can('patients.write') ? ` ${btn('Завести нового пациента', { variant: 'text', size: 'sm', act: 'new' })}` : ''}</div>`);
         } catch (e) { showError(e); }
       };
